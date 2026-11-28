@@ -13,7 +13,7 @@ from fastapi import FastAPI, UploadFile, File, Form, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-BASE = Path(__file__).resolve().parent.
+BASE = Path(__file__).resolve().parent
 UPLOADS, OUTPUTS, STEMS = BASE / "uploads", BASE / "outputs", BASE / "stems"
 for folder in (UPLOADS, OUTPUTS, STEMS):
     folder.mkdir(exist_ok=True)
