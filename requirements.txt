@@ -1,0 +1,9 @@
+fastapi==0.115.12
+uvicorn[standard]==0.34.0
+python-multipart==0.0.20
+librosa==0.11.0
+numpy>=1.26
+pretty_midi==0.2.10
+soundfile>=0.12
+# Optional for source separation (large install; install separately if desired):
+# demucs

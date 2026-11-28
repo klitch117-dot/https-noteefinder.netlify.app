@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NoteFinder AI — музыкальный разбор</title>
+<style>
+:root{--bg:#080a11;--panel:#121827;--panel2:#0d1320;--line:#28334b;--text:#f4f6fb;--muted:#99a4ba;--purple:#a187ff;--cyan:#5be3d3;--gold:#f2c879}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% -12%,#30244e 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,sans-serif}
+main{max-width:980px;margin:auto;padding:20px 22px 70px}header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff14;padding:15px 0}.brand{font-weight:850;font-size:20px;letter-spacing:-.6px}.logo{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,var(--purple),var(--cyan));color:#080a11;margin-right:8px}.pill{font-size:11px;color:#cbbdff;border:1px solid #4a3b73;background:#211b37;border-radius:99px;padding:6px 11px}
+.hero{text-align:center;padding:56px 0 30px}.eyebrow{font-size:11px;letter-spacing:2px;color:#c7b9ff}h1{font-size:clamp(38px,6.5vw,62px);letter-spacing:-2.6px;line-height:1.04;margin:16px 0}h1 span{background:linear-gradient(90deg,#b79dff,#65e6d9);background-clip:text;color:transparent}.sub{color:var(--muted);max-width:650px;margin:auto}
+.card{background:linear-gradient(180deg,#161d2d,#101624);border:1px solid var(--line);border-radius:20px;padding:23px;margin-top:16px;box-shadow:0 22px 75px #0006}.section-title{font-size:12px;letter-spacing:1px;text-transform:uppercase;font-weight:800;color:#cbd2e0;margin:0 0 12px}.muted{color:var(--muted);font-size:12px}
+input[type=file]{width:100%;padding:13px;border:1px dashed #46516d;border-radius:12px;background:#0b101b;color:#dfe4ef}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.choice{background:#0d1421;border:1px solid #2e3951;color:#eef1f7;border-radius:12px;padding:13px;text-align:left;cursor:pointer}.choice.active{border-color:var(--purple);background:#241e3c;box-shadow:inset 0 0 0 1px #a187ff2b}.choice .emoji{font-size:21px}.choice b{display:block;margin-top:6px;font-size:13px}.choice small{color:var(--muted)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.primary{border:0;border-radius:11px;background:linear-gradient(110deg,#9c7aff,#6e8dff);padding:13px 18px;color:white;font-weight:800;cursor:pointer}.primary:disabled{opacity:.55;cursor:wait}.secondary{border:1px solid #3a4560;border-radius:11px;background:#151d2d;color:#dce2f1;padding:12px 16px;cursor:pointer}
+.status{margin-top:13px;color:var(--muted);font-size:13px;white-space:pre-wrap}.result{display:none;margin-top:18px;padding:17px;border-radius:14px;background:#0a101b;border:1px solid #2b354b}.result.show{display:block}.note{display:inline-block;margin:4px;padding:6px 9px;border-radius:7px;background:#211d36;color:#ded5ff;font-family:ui-monospace,monospace}.tabview{margin-top:14px;padding:14px;background:#080d17;border:1px solid #29334a;border-radius:12px;overflow:auto}.tabview pre{color:#d8d0ff;font:13px/1.65 ui-monospace,monospace;white-space:pre}.tab-events{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:7px;margin-top:12px}.tab-event{background:#171d2d;border:1px solid #303a52;border-radius:9px;padding:8px;font:12px ui-monospace,monospace}.warn{color:var(--gold);font-size:12px;line-height:1.6}.stem{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;background:#0c1320;border:1px solid #28334b;border-radius:12px;margin-top:9px}.stem b{display:block}.stem audio{width:100%;max-width:280px;height:34px}.stem-left{min-width:120px}.divider{height:1px;background:#29334a;margin:22px 0}
+@media(max-width:650px){main{padding:14px}.hero{padding:42px 0 22px}.card{padding:16px}.grid{grid-template-columns:repeat(2,1fr)}.stem{align-items:flex-start;flex-direction:column}.stem audio{max-width:none}}
+</style></head>
+<body><main>
+<header><div class="brand"><span class="logo">♫</span>NoteFinder <span style="color:#ad96ff">AI</span></div><span class="pill">MVP · 0.3</span></header>
+<section class="hero"><div class="eyebrow">РАЗБЕРИ МУЗЫКУ ПО ПАРТИЯМ</div><h1>Любая партия —<br><span>на гитарном грифе.</span></h1><p class="sub">Загрузи аудио, выбери вокал или инструмент и получи предварительные ноты, позиции на грифе EADGBE и MIDI.</p></section>
+
+<section class="card">
+<p class="section-title">01 · Загрузи аудио</p><input id="audio" type="file" accept=".wav,.mp3,.flac,.ogg,.m4a,audio/*"><p class="muted">WAV, MP3, FLAC, OGG, M4A · до 50 МБ</p>
+<div class="divider"></div>
+<div class="row"><p class="section-title">02 · Что сделать с треком?</p><span class="muted">Выбери режим</span></div>
+<div class="grid">
+<button class="choice" data-mode="separate"><span class="emoji">🎤</span><b>Разделить дорожки</b><small>Вокал / инструментал</small></button>
+<button class="choice active" data-mode="notes"><span class="emoji">🎼</span><b>Найти ноты</b><small>Распознавание мелодии</small></button>
+<button class="choice" data-mode="both"><span class="emoji">✨</span><b>Всё вместе</b><small>Разделение + ноты</small></button>
+</div>
+<div class="divider"></div>
+<p class="section-title">03 · Для какой партии искать ноты?</p>
+<div class="grid" id="instruments">
+<button class="choice active" data-inst="vocals"><span class="emoji">🎤</span><b>Главная вокальная</b><small>Мелодия голоса</small></button>
+<button class="choice" data-inst="guitar"><span class="emoji">🎸</span><b>Гитара</b><small>Мелодическая линия</small></button>
+<button class="choice" data-inst="bass"><span class="emoji">🎸</span><b>Бас-гитара</b><small>Басовая линия</small></button>
+<button class="choice" data-inst="piano"><span class="emoji">🎹</span><b>Пианино</b><small>Клавишная партия</small></button>
+<button class="choice" data-inst="drums"><span class="emoji">🥁</span><b>Ударные</b><small>Ритмическая партия</small></button>
+<button class="choice" data-inst="other"><span class="emoji">🎻</span><b>Другие</b><small>Остальные инструменты</small></button>
+</div>
+<div class="row" style="margin-top:18px"><span class="muted">Платформенные ссылки пока не скачиваются автоматически — нужен разрешённый доступ к аудио.</span><button class="primary" id="run">✦ Начать анализ</button></div>
+<div class="status" id="status">Готов. Сначала загрузи аудиофайл.</div>
+<div class="result" id="result"><h3 id="resultTitle">Результат</h3><div id="resultMeta" class="muted"></div><div id="resultNotes"></div><div class="tabview"><b>Гитарная табулатура · стандартный строй EADGBE</b><pre id="guitarTab"></pre><div class="muted" id="tabSummary"></div><div class="tab-events" id="tabEvents"></div></div><p id="warning" class="warn"></p><a id="midi" class="primary" style="display:inline-block;text-decoration:none;padding:10px 14px;margin-top:8px" href="#">Скачать MIDI</a></div>
+<div id="stemsResult" class="result"><h3>Разделённые дорожки</h3><p class="muted" id="stemNote"></p><div id="stemList"></div></div>
+</section>
+</main>
+<script>
+let mode='notes', instrument='vocals';
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-mode]').forEach(x=>x.classList.remove('active'));b.classList.add('active');mode=b.dataset.mode});
+document.querySelectorAll('[data-inst]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-inst]').forEach(x=>x.classList.remove('active'));b.classList.add('active');instrument=b.dataset.inst});
+const $=id=>document.getElementById(id), btn=$('run');
+function showError(msg){$('status').textContent=msg}
+async function separate(file){
+ const fd=new FormData();fd.append('audio',file);
+ const r=await fetch('/api/separate',{method:'POST',body:fd});const d=await r.json();if(!r.ok)throw Error(d.detail||'Не удалось разделить дорожки');
+ $('stemNote').textContent=d.note;$('stemList').innerHTML='';
+ Object.entries(d.stems).forEach(([key,stem])=>{const el=document.createElement('div');el.className='stem';const left=document.createElement('div');left.className='stem-left';const name=document.createElement('b');name.textContent=stem.label;left.appendChild(name);const audio=document.createElement('audio');audio.controls=true;audio.src=stem.url;el.append(left,audio);$('stemList').appendChild(el)});
+ $('stemsResult').classList.add('show');
+}
+async function analyze(file){
+ const fd=new FormData();fd.append('audio',file);fd.append('instrument',instrument);fd.append('mode',mode);
+ const r=await fetch('/api/analyze',{method:'POST',body:fd});const d=await r.json();if(!r.ok)throw Error(d.detail||'Ошибка анализа');
+ $('resultTitle').textContent=instrument==='vocals'?'Главная вокальная партия':'Распознанная партия';
+ $('resultMeta').textContent=`Длительность ${d.duration_seconds} сек · Темп ${d.estimated_bpm} BPM · Нотных событий ${d.detected_note_events}`;
+ $('resultNotes').innerHTML='';d.notes.forEach(n=>{const s=document.createElement('span');s.className='note';s.textContent=`${n.note} · ${n.time}s`;$('resultNotes').appendChild(s)});
+ $('guitarTab').textContent=d.guitar_tab||'Для этих нот пока не удалось построить табулатуру.';
+ $('tabSummary').textContent=`Строй EADGBE · Нот на грифе: ${d.tab_note_count} · Вне диапазона: ${d.out_of_range_note_count}. Для каждой ноты сохранены возможные позиции на струнах.`;
+ $('tabEvents').innerHTML='';(d.tab_events||[]).forEach(n=>{const el=document.createElement('div');el.className='tab-event';const positions=(n.tab_positions||[]).map(p=>`${p.string} струна, лад ${p.fret}`).join(' · ');el.textContent=`${n.note} · ${n.time}s → ${positions||'вне диапазона'}`; $('tabEvents').appendChild(el)});
+ $('warning').textContent=d.warning;$('midi').href=d.midi_url;$('result').classList.add('show');
+}
+btn.onclick=async()=>{
+ const file=$('audio').files[0];if(!file){showError('Сначала выбери аудиофайл.');return}
+ btn.disabled=true;btn.textContent='Обрабатываем…';$('result').classList.remove('show');$('stemsResult').classList.remove('show');
+ try{
+  if(mode==='separate'||mode==='both'){showError('Разделяем вокал и инструментал…');await separate(file)}
+  if(mode==='notes'||mode==='both'){showError('Распознаём выбранную партию…');await analyze(file)}
+  showError('Готово. Проверь дорожки и предупреждения о точности распознавания.');
+ }catch(e){showError('Ошибка: '+e.message)}finally{btn.disabled=false;btn.textContent='✦ Начать анализ'}
+};
+fetch('/api/health').then(r=>r.json()).then(d=>{if(!d.source_separation)showError('Сервис готов. Для разделения вокала администратору нужно установить дополнительную модель Demucs. Сейчас можно пользоваться базовым анализом нот.')}).catch(()=>{});
+</script></body></html>
